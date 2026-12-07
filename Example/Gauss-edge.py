@@ -71,20 +71,21 @@ from BatchAnalyzer import SaveData, ReadConf, Report
 from time import time
 ######################## Default config ####################
 configfile="config.txt"
-config = {'dir': './', 'outdir': './Results', 'ext':'.png', 'dpi': 150, \
-        'fmask': '*.tif', 'Nroll': -64, 'reduce': 4, 'Nangles': 20, \
-        'Qwidth': 0.5,\
-        'RGaussBg': -250, 'WGaussBg': -100,\
-        'RGaussSm': -10, "WGaussSm": -0.75, \
+config = {'dir': './', 'outdir': './Results', 'ext':'.png', 'dpi': 150,
+        'fmask': '*.tif', 'Nroll': -64, 'reduce': 4, 'Nangles': 20,
+        'Qwidth': 0.5,
+        'RGaussBg': -250, 'WGaussBg': -100,
+        'RGaussSm': -10, "WGaussSm": -0.75,
         # enable a size filter if non-negative
         'MinSize': -1, 'MaxSize': -1,
         # gamma is a dynamic range compressor applied after background
         # subtraction and edge detection
         'gamma': -1,
-        'deriv': 0, 'N':-1,\
-        'Langle': 15, 'Wangle': 0.75, 'Rangle':25 ,\
-        'masked':False, 'mask':"mask ", "invertmask": True, 'maskerode':10,\
-        'maskth': -1,\
+        'deriv': 0, 'N':-1,
+        'Langle': 15, 'Wangle': 0.75, 'Rangle':25 ,
+        'masked':False, 'mask':"mask ", "invertmask": True, 'maskerode':10,
+        'mask file':'',
+        'maskth': -1,
         'MinBlob': 3.0, 'MaxBlob': 6.0, 'dump': False,
         'UseStructure': False, 'StructureScaler': 5,
         'CutEdge': False, 'EdgeWidth': -1,
@@ -97,6 +98,10 @@ config = {'dir': './', 'outdir': './Results', 'ext':'.png', 'dpi': 150, \
 # Save arrays in binary numpy format compressed: dump = True
 # SoftThreshold: use the minimum of relative mean or Otsu's threshold
 # invert: if the keyword is present, invert the images
+#
+# masks: is mask is defined, make a mask + filename for mask files
+# if not, check if mask file exists. This can be used as a single
+# mask for all images.
 
 ######################## FUNCTIONS #########################
 
@@ -311,7 +316,10 @@ if "CutNegative" in config:
 
 if masked:
     rep.write("Mask the obtained data using an image mask")
-    rep.write("Mask file name is prefixed with:", fnmask)
+    if fnmask:
+        rep.write("Mask file name is prefixed with:", fnmask)
+    else:
+        rep.write('use one file:', config['mask file'][-1], 'for all')
     if maskth < 0:
         rep.write('use autometic threshold on masks')
     else:
@@ -391,7 +399,11 @@ for fn in lst[0:N]:
         img = img - img.min()
 
     if masked:
-        mfn = f"{fnmask}{fn}"
+        if fnmask:
+            mfn = f"{fnmask}{fn}"
+        else:
+            mfn = config['mask file'][-1]
+
         # not checking here intentionally, to crash if mask is not
         # provided properly...
         rep.write("reading mask:", mfn)
